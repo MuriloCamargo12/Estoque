@@ -3,6 +3,7 @@ import authRoutes from './routes/auth-routes';
 import cors from 'cors';
 import productRoutes from './routes/product-routes';
 import historyRoutes from './routes/movements-routes'
+import userRoutes from './routes/getUser-routes'
 
 const app = express();
 const porta = process.env.PORTA;
@@ -16,6 +17,8 @@ app.use(cors({
 app.use(express.json());
 
 app.use('/auth', authRoutes);
+
+app.use('/user', userRoutes);
 
 app.use('/products', productRoutes);
 

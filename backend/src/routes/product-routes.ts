@@ -1,4 +1,4 @@
-import {Router} from "express";
+import { Router } from "express";
 import { createProductsController, deleteProductsController, getProductsController, updateProductsController } from "../controllers/product-controller";
 import { authMiddleware } from "../middleware/auth-middleware";
 import { getDashboardSummaryController } from "../controllers/dashboardSummary-controller";
