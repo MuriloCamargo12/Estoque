@@ -1,0 +1,150 @@
+"use client"
+import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
+
+interface Movimento {
+    id: string;
+    tipo: "ENTRADA" | "SAIDA";
+    quantidade: number;
+    createdAt: string;
+
+    produto: {
+        nome: string;
+    };
+}
+
+export default function History() {
+
+    const [movimentos, setMovimentos] = useState<Movimento[]>([])
+    const [pagina, setPagina] = useState(1);
+    const [totalPagina, setTotalPagina] = useState(1)
+    const router = useRouter()
+
+    async function carregarHistorico() {
+        try {
+            const token = localStorage.getItem("token");
+
+            if (!token) {
+                router.replace("/login");
+                return;
+            }
+
+            const response = await fetch(
+                `http://localhost:4000/history/movements?page=${pagina}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                }
+            );
+
+            if (response.status === 401) {
+                localStorage.removeItem("token");
+                router.replace("/login");
+                return;
+            }
+
+            const data = await response.json();
+
+            setMovimentos(data.movimentos);
+            setTotalPagina(data.totalPages)
+
+        } catch (error) {
+            console.log(error);
+        }
+    }
+
+    useEffect(() => {
+        async function carregar() {
+            await carregarHistorico()
+        }
+        carregar()
+    }, [pagina])
+
+    return (
+        <main className="w-full flex flex-col gap-5 md:px-8 p-3 bg-gray-200">
+            <div>
+                <div className="pt-5" data-aos="fade-up">
+                    <h2 className="font-semibold text-lg">Olá, Murilo!</h2>
+                    <p className="text-sm">Aqui está o resumo do seu estoque.</p>
+                </div>
+            </div>
+
+            <div className="bg-white rounded-md" data-aos="fade-up">
+
+                <table className="w-full">
+
+                    <thead className="border-b-2 border-zinc-200 hidden md:table-header-group">
+                        <tr>
+                            <th className="text-center py-4 px-4">Produto</th>
+                            <th className="text-center py-4 px-4">Ações</th>
+                            <th className="text-center py-4 px-4">Quantidade</th>
+                            <th className="text-center py-4 px-4">Data</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {movimentos.map((movimento) => (
+
+                            <tr className="border-b-2 border-zinc-300 hover:bg-zinc-50 transition-all flex flex-col md:table-row" key={movimento.id}>
+
+                                <td className="md:py-4 py-1 px-4 font-semibold text-center">
+                                    {movimento.produto.nome}
+                                </td>
+
+                                <td className="md:py-4 px-4 text-center font-semibold">
+                                    <span className={`${movimento.tipo === "SAIDA" ? 'text-red-600' : 'text-green-600'}`}>
+                                        {movimento.tipo === "SAIDA"
+                                            ? `SAÍDA`
+                                            : `${movimento.tipo}`}
+                                    </span>
+                                </td>
+
+                                <td className="md:py-4 px-4 font-semibold text-center">
+                                    <span className={`${movimento.tipo === "SAIDA" ? 'text-red-600' : 'text-green-600'}`}>
+                                        {movimento.tipo === "ENTRADA"
+                                            ? `+${movimento.quantidade}`
+                                            : `-${movimento.quantidade}`}
+                                    </span>
+                                </td>
+
+                                <td className="md:py-4 px-4 text-blue-600 hidden md:block text-center">
+                                    {new Date(movimento.createdAt).toLocaleString("pt-BR")}
+                                </td>
+
+                            </tr>
+
+                        ))}
+                    </tbody>
+
+                </table>
+
+                <div className="flex justify-center gap-4 p-4">
+
+                    <button
+                        disabled={pagina === 1}
+                        onClick={() => setPagina(pagina - 1)}
+                        className="px-4 py-2 bg-zinc-200 rounded disabled:opacity-50 cursor-pointer"
+                    >
+                        Anterior
+                    </button>
+
+                    <span>
+                        Página {pagina} de {totalPagina}
+                    </span>
+
+                    <button
+                        disabled={pagina === totalPagina}
+                        onClick={() => setPagina(pagina + 1)}
+                        className="px-4 py-2 bg-zinc-200 rounded disabled:opacity-50 cursor-pointer"
+                    >
+                        Próxima
+                    </button>
+
+                </div>
+
+            </div>
+        </main>
+    )
+}
