@@ -1,0 +1,26 @@
+import express from 'express';
+import authRoutes from './routes/auth-routes';
+import cors from 'cors';
+import productRoutes from './routes/product-routes';
+import historyRoutes from './routes/movements-routes'
+
+const app = express();
+const porta = process.env.PORTA;
+
+app.use(cors({
+    origin: 'http://localhost:3000',
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
+app.use(express.json());
+
+app.use('/auth', authRoutes);
+
+app.use('/products', productRoutes);
+
+app.use('/history', historyRoutes)
+
+app.listen(porta, () => {
+    console.log(`Servidor rodando na porta ${porta}`);
+});
