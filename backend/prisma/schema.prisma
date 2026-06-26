@@ -1,0 +1,62 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Usuario {
+  id       String @id @default(uuid())
+  nome     String
+  email    String @unique
+  senha    String
+
+  produtos   Produto[]
+  movimentos Movimento[]
+
+  createdAt DateTime @default(now())
+}
+
+model Produto {
+  id         String @id @default(uuid())
+  nome       String
+  preco      Float
+  quantidade Int @default(0)
+
+  ativo Boolean @default(true)
+
+  usuarioId String
+  usuario   Usuario @relation(fields: [usuarioId], references: [id])
+
+  movimentos Movimento[]
+
+  createdAt DateTime @default(now())
+}
+
+model Movimento {
+  id         String @id @default(uuid())
+
+  tipo       TipoMovimento
+  quantidade Int
+
+  usuarioId String
+  produtoId String
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id])
+  produto Produto @relation(fields: [produtoId], references: [id])
+
+  data      DateTime @default(now())
+  createdAt DateTime @default(now())
+}
+
+enum TipoMovimento {
+  ENTRADA
+  SAIDA
+}
