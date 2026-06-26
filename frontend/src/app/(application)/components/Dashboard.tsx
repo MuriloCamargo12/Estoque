@@ -4,6 +4,7 @@ import CardStatus from "./CardStatus";
 import { useEffect, useState } from "react";
 import ProductModal from "./ProductModal";
 import toast from "react-hot-toast";
+import ConfirmAction from "./ConfirmAction";
 
 export interface Produto {
     id: string;
@@ -24,6 +25,8 @@ export default function Dashboard() {
     const [produtoEditado, setProdutoEditando] = useState<Produto | null>(null);
     const [pagina, setPagina] = useState(1);
     const [totalPagina, setTotalPagina] = useState(1)
+    const [confirmAction, setConfirmAction] = useState(false);
+    const [produtoExcluir, setProdutoExcluir] = useState<Produto | null>(null);
     const [usuario, setUsuario] = useState({
         nome: ""
     })
@@ -32,7 +35,7 @@ export default function Dashboard() {
         try {
             const token = localStorage.getItem("token")
 
-            if(!token) {
+            if (!token) {
                 throw new Error("Token não encontrado")
             }
 
@@ -44,11 +47,12 @@ export default function Dashboard() {
 
             const data = await response.json()
 
-            if(!response.ok) {
+            if (!response.ok) {
                 throw new Error(toast.error("Erro ao encontrar usuário"))
             }
 
-            setUsuario(data.nome)
+            setUsuario(data)
+
         } catch (error) {
             console.log("Erro ao encontrar usuário")
         }
@@ -207,6 +211,7 @@ export default function Dashboard() {
         async function buscar() {
             await carregarProdutos()
             await carregarResumo()
+            await carregarUsuario()
         }
         buscar()
     }, [pagina])
@@ -215,13 +220,20 @@ export default function Dashboard() {
         <main className="w-full flex flex-col gap-5 md:px-8 p-3">
             {isOpen ? <ProductModal produto={produtoEditado} setIsOpen={setIsOpen} atualizarProduto={atualizarProduto} criarProduto={criarProduto} /> : ""}
 
+            {confirmAction && produtoExcluir && (
+                <ConfirmAction
+                    setIsOpen={setConfirmAction}
+                    action={() => deletarProduto(produtoExcluir.id)}
+                />
+            )}
+
             <div className="pt-5" data-aos="fade-up">
                 <h2 className="font-semibold text-lg">Olá, {usuario.nome}!</h2>
                 <p className="text-sm">Aqui está o resumo do seu estoque.</p>
             </div>
 
             <div data-aos="fade-up">
-                <CardStatus resumo={resumo}/>
+                <CardStatus resumo={resumo} />
             </div>
 
             <div className="flex flex-col rounded-md shadow-md bg-white" data-aos="fade-up">
@@ -290,8 +302,8 @@ export default function Dashboard() {
                                         </button>
 
                                         <button className="cursor-pointer bg-red-500 text-white px-3 py-1 rounded-md hover:bg-red-600 transition-all" onClick={() => {
-                                            deletarProduto(produto.id)
-                                            setProdutoEditando(null)
+                                            setProdutoExcluir(produto);
+                                            setConfirmAction(true);
                                         }}>
                                             Excluir
                                         </button>
