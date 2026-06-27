@@ -6,10 +6,13 @@ import historyRoutes from './routes/movements-routes'
 import userRoutes from './routes/getUser-routes'
 
 const app = express();
-const porta = process.env.PORTA;
+const port = process.env.PORT;
 
 app.use(cors({
-    origin: 'http://localhost:3000',
+    origin: [
+        'http://localhost:3000',
+        'https://estoque-kappa-steel.vercel.app/'
+    ],
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization']
 }));
@@ -24,6 +27,6 @@ app.use('/products', productRoutes);
 
 app.use('/history', historyRoutes)
 
-app.listen(porta, () => {
-    console.log(`Servidor rodando na porta ${porta}`);
+app.listen(port, () => {
+    console.log(`Servidor rodando na porta ${port}`);
 });

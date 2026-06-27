@@ -39,7 +39,7 @@ export default function Dashboard() {
                 throw new Error("Token não encontrado")
             }
 
-            const response = await fetch("http://localhost:4000/user", {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user`, {
                 headers: {
                     "Authorization": `Bearer ${token}`
                 }
@@ -67,7 +67,7 @@ export default function Dashboard() {
                 throw new Error("Token não encontrado!")
             }
 
-            const response = await fetch(`http://localhost:4000/products/data?page=${pagina}&limit=5`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products/data?page=${pagina}&limit=5`, {
                 headers: {
                     "Authorization": `Bearer ${token}`
                 }
@@ -95,7 +95,7 @@ export default function Dashboard() {
                 throw new Error("Token não encontrado")
             }
 
-            const response = await fetch("http://localhost:4000/products/create", {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products/create`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -128,7 +128,7 @@ export default function Dashboard() {
                 throw new Error("Token não encontrado")
             }
 
-            const response = await fetch(`http://localhost:4000/products/update/${id}`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products/update/${id}`, {
                 method: "PUT",
                 headers: {
                     "Content-Type": "application/json",
@@ -161,7 +161,7 @@ export default function Dashboard() {
                 throw new Error("Token não encontrado")
             }
 
-            const response = await fetch(`http://localhost:4000/products/delete/${id}`, {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products/delete/${id}`, {
                 method: "DELETE",
                 headers: {
                     Authorization: `Bearer ${token}`
@@ -194,7 +194,7 @@ export default function Dashboard() {
         const token = localStorage.getItem("token");
 
         const response = await fetch(
-            "http://localhost:4000/products/dashboard/summary",
+            `${process.env.NEXT_PUBLIC_API_URL}/products/dashboard/summary`,
             {
                 headers: {
                     Authorization: `Bearer ${token}`,

@@ -29,7 +29,7 @@ export default function Login() {
             setLoading(true);
 
             if (cadastro) {
-                const response = await fetch("http://localhost:4000/auth/register", {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/register`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
@@ -50,7 +50,7 @@ export default function Login() {
                 toast.success("Cadastro realizado com sucesso!");
                 setCadastro(false);
             } else {
-                const response = await fetch("http://localhost:4000/auth/login", {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
