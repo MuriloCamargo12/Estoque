@@ -1,6 +1,7 @@
 "use client"
 import { useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
+import toast from "react-hot-toast";
 
 interface Movimento {
     id: string;
@@ -19,6 +20,9 @@ export default function History() {
     const [pagina, setPagina] = useState(1);
     const [totalPagina, setTotalPagina] = useState(1)
     const router = useRouter()
+    const [usuario, setUsuario] = useState({
+        nome: ""
+    })
 
     async function carregarHistorico() {
         try {
@@ -53,10 +57,37 @@ export default function History() {
             console.log(error);
         }
     }
+    async function carregarUsuario() {
+        try {
+            const token = localStorage.getItem("token")
+
+            if (!token) {
+                throw new Error("Token não encontrado")
+            }
+
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/user`, {
+                headers: {
+                    "Authorization": `Bearer ${token}`
+                }
+            })
+
+            const data = await response.json()
+
+            if (!response.ok) {
+                throw new Error(toast.error("Erro ao encontrar usuário"))
+            }
+
+            setUsuario(data)
+
+        } catch (error) {
+            console.log("Erro ao encontrar usuário")
+        }
+    }
 
     useEffect(() => {
         async function carregar() {
             await carregarHistorico()
+            await carregarUsuario()
         }
         carregar()
     }, [pagina])
@@ -65,7 +96,7 @@ export default function History() {
         <main className="w-full flex flex-col gap-5 md:px-8 p-3 bg-gray-200">
             <div>
                 <div className="pt-5" data-aos="fade-up">
-                    <h2 className="font-semibold text-lg">Olá, Murilo!</h2>
+                    <h2 className="font-semibold text-lg">Olá, {usuario.nome}!</h2>
                     <p className="text-sm">Aqui está o resumo do seu estoque.</p>
                 </div>
             </div>
