@@ -30,7 +30,7 @@ export default function History() {
             }
 
             const response = await fetch(
-                `http://localhost:4000/history/movements?page=${pagina}`,
+                `${process.env.NEXT_PUBLIC_API_URL}/history/movements?page=${pagina}`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`,
