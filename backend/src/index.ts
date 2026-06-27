@@ -11,7 +11,7 @@ const port = process.env.PORT;
 app.use(cors({
     origin: [
         'http://localhost:3000',
-        'https://estoque-kappa-steel.vercel.app/'
+        'https://estoque-orpin.vercel.app'
     ],
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization']
