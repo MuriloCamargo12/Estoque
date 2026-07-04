@@ -1,4 +1,4 @@
-import { IconBuildingStore, IconCircleNumber0, IconReceipt2, IconX } from "@tabler/icons-react";
+import { IconBuildingStore, IconCircleNumber0, IconLoader2, IconReceipt2, IconX } from "@tabler/icons-react";
 import { Produto, ProdutoFormData } from "./Dashboard";
 import { useEffect, useState } from "react";
 
@@ -13,6 +13,7 @@ export default function ProductModal({ atualizarProduto, criarProduto, setIsOpen
     const [nome, setNome] = useState("")
     const [preco, setPreco] = useState(0)
     const [quantidade, setQuantidade] = useState(0)
+    const [loading, setLoading] = useState(false)
 
     useEffect(() => {
         function carregar() {
@@ -65,20 +66,32 @@ export default function ProductModal({ atualizarProduto, criarProduto, setIsOpen
                     </div>
 
                     <div className="w-full">
-                        <button className="bg-blue-600 w-full p-2 rounded-md text-white cursor-pointer" onClick={() => {
+                        <button className="bg-blue-600 w-full p-2 rounded-md text-white cursor-pointer" onClick={async () => {
+                            if (loading) return
+
+                            setLoading(true)
+
                             const data = {
                                 nome,
                                 preco,
                                 quantidade
                             }
 
-                            if (produto) {
-                                atualizarProduto(produto.id, data)
-                            } else {
-                                criarProduto(data)
+                            try {
+                                if (produto) {
+                                    await atualizarProduto(produto.id, data)
+                                } else {
+                                    await criarProduto(data)
+                                }
+                            } catch (error) {
+                                console.error('Erro ao criar/atualizar produto:', error)
+                            } finally {
+                                setLoading(false)
                             }
                         }}>
-                            {produto ? 'Salvar' : 'Adicionar'}
+                            {loading ? <IconLoader2 className="animate-spin" size={30} /> : produto ? 'Salvar' : 'Adicionar'}
+                            
+                            
                         </button>
                     </div>
 
