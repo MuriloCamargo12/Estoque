@@ -11,7 +11,10 @@ export default function ConfirmAction({ action, setIsOpen } : ConfirmActionProps
                 <div className="flex gap-5 flex-col items-center">
 
                     <div className="flex gap-10 items-center p-5 text-white">
-                        <button className="bg-blue-600 p-2 rounded-md cursor-pointer w-28" onClick={() => action()}>Confirmar</button>
+                        <button className="bg-blue-600 p-2 rounded-md cursor-pointer w-28" onClick={() => {
+                            setIsOpen(false)
+                            action()
+                        }}>Confirmar</button>
                         <button className="bg-red-600 p-2 rounded-md cursor-pointer w-28" onClick={() => setIsOpen(false)}>Cancelar</button>
                     </div>
 
