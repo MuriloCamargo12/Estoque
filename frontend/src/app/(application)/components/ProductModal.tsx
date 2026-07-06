@@ -89,7 +89,7 @@ export default function ProductModal({ atualizarProduto, criarProduto, setIsOpen
                                 setLoading(false)
                             }
                         }}>
-                            {loading ? <IconLoader2 className="animate-spin" size={30} /> : produto ? 'Salvar' : 'Adicionar'}
+                            {loading ? <div className="flex items-center justify-center"> <IconLoader2 className="animate-spin" size={30} /> </div> : produto ? 'Salvar' : 'Adicionar' }
                             
                             
                         </button>

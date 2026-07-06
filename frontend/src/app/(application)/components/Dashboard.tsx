@@ -27,12 +27,16 @@ export default function Dashboard() {
     const [totalPagina, setTotalPagina] = useState(1)
     const [confirmAction, setConfirmAction] = useState(false);
     const [produtoExcluir, setProdutoExcluir] = useState<Produto | null>(null);
+    const [loadingProdutos, setLoadingProduto] = useState(false);
+    const [loadingUsuario, setLoadingUsuario] = useState(false);
     const [usuario, setUsuario] = useState({
         nome: ""
     })
 
     async function carregarUsuario() {
         try {
+            setLoadingUsuario(true)
+
             const token = localStorage.getItem("token")
 
             if (!token) {
@@ -55,11 +59,14 @@ export default function Dashboard() {
 
         } catch (error) {
             console.log("Erro ao encontrar usuário")
+        } finally {
+            setLoadingUsuario(false)
         }
     }
 
     async function carregarProdutos() {
         try {
+            setLoadingProduto(true)
 
             const token = localStorage.getItem("token")
 
@@ -84,6 +91,8 @@ export default function Dashboard() {
 
         } catch (error) {
             console.log("Erro ao buscar dados", error)
+        } finally {
+            setLoadingProduto(false)
         }
     }
 
@@ -209,9 +218,17 @@ export default function Dashboard() {
 
     useEffect(() => {
         async function buscar() {
-            await carregarProdutos()
-            await carregarResumo()
-            await carregarUsuario()
+            setLoadingProduto(true)
+            setLoadingUsuario(true)
+            
+            await Promise.all([
+                carregarProdutos(),
+                carregarResumo(),
+                carregarUsuario()
+            ])
+
+            setLoadingProduto(false)
+            setLoadingUsuario(false)
         }
         buscar()
     }, [pagina])
@@ -228,8 +245,22 @@ export default function Dashboard() {
             )}
 
             <div className="pt-5" data-aos="fade-up">
-                <h2 className="font-semibold text-lg">Olá, {usuario.nome}!</h2>
-                <p className="text-sm">Aqui está o resumo do seu estoque.</p>
+                {loadingUsuario? (
+                    <>
+                        <div className="h-7 w-56 bg-gray-400 rounded animate-pulse"></div>
+                        <div className="h-4 w-48 bg-gray-400 rounded animate-pulse mt-2"></div>
+                    </>
+                ) : (
+                    <>
+                        <h2 className="font-semibold text-lg">
+                            Olá, {usuario.nome}!
+                        </h2>
+
+                        <p className="text-sm">
+                            Aqui está o resumo do seu estoque.
+                        </p>
+                    </>
+                )}
             </div>
 
             <div data-aos="fade-up">
@@ -267,52 +298,64 @@ export default function Dashboard() {
                     </thead>
 
                     <tbody>
-
-                        {produtos.map((produto) => (
-
-                            <tr className="border-b-2 border-zinc-300 hover:bg-zinc-50 transition-all flex flex-col md:table-row" key={produto.id}>
-
-                                <td className="md:py-4 py-1 px-4 font-semibold">
-                                    {produto.nome}
-                                </td>
-
-                                <td className="md:py-4 px-4 text-blue-600 md:hidden">
-                                    {produto.quantidade} unid.
-                                </td>
-
-                                <td className="md:py-4 px-4 font-semibold">
-                                    R$ {produto.preco.toFixed(2)}
-                                </td>
-
-                                <td className="md:py-4 px-4 text-blue-600 hidden md:block">
-                                    {produto.quantidade}
-                                </td>
-
-                                <td className="md:py-4 px-4 text-green-600 font-semibold text-right md:text-left">
-                                    R$ {(produto.preco * produto.quantidade).toFixed(2)}
-                                </td>
-
-                                <td className="py-4 px-4">
-                                    <div className="flex items-center justify-center gap-2">
-                                        <button className="cursor-pointer bg-blue-600 text-white px-3 py-1 rounded-md hover:bg-blue-700 transition-all" onClick={() => {
-                                            setProdutoEditando(produto)
-                                            setIsOpen(!isOpen)
-                                        }}>
-                                            Editar
-                                        </button>
-
-                                        <button className="cursor-pointer bg-red-500 text-white px-3 py-1 rounded-md hover:bg-red-600 transition-all" onClick={() => {
-                                            setProdutoExcluir(produto);
-                                            setConfirmAction(true);
-                                        }}>
-                                            Excluir
-                                        </button>
-                                    </div>
-                                </td>
-
+                        {loadingProdutos ?
+                            Array.from({ length: 5 }).map((_, index) => (
+                            <tr key={index} className="border-b-2 border-zinc-400 bg-gray-400 rounded animate-pulse transition-all flex flex-col md:table-row">
+                                <td className="bg-gray-400 animate-pulse md:py-4 py-1 px-4 font-semibold text-color-400 h-16"></td>
+                                <td className="bg-gray-400 animate-pulse md:py-4 py-1 px-4 font-semibold text-color-400 h-16"></td>
+                                <td className="bg-gray-400 animate-pulse md:py-4 py-1 px-4 font-semibold text-color-400 h-16"></td>
+                                <td className="bg-gray-400 animate-pulse md:py-4 py-1 px-4 font-semibold text-color-400 h-16"></td>
+                                <td className="bg-gray-400 animate-pulse md:py-4 py-1 px-4 font-semibold text-color-400 h-16"></td>
                             </tr>
-
-                        ))}
+                            ))
+                             : (
+                            produtos.map((produto) => (
+    
+                                <tr className="border-b-2 border-zinc-300 hover:bg-zinc-50 transition-all flex flex-col md:table-row" key={produto.id}>
+    
+                                    <td className="md:py-4 py-1 px-4 font-semibold">
+                                        {produto.nome}
+                                    </td>
+    
+                                    <td className="md:py-4 px-4 text-blue-600 md:hidden">
+                                        {produto.quantidade} unid.
+                                    </td>
+    
+                                    <td className="md:py-4 px-4 font-semibold">
+                                        R$ {produto.preco.toFixed(2)}
+                                    </td>
+    
+                                    <td className="md:py-4 px-4 text-blue-600 hidden md:block">
+                                        {produto.quantidade}
+                                    </td>
+    
+                                    <td className="md:py-4 px-4 text-green-600 font-semibold text-right md:text-left">
+                                        R$ {(produto.preco * produto.quantidade).toFixed(2)}
+                                    </td>
+    
+                                    <td className="py-4 px-4">
+                                        <div className="flex items-center justify-center gap-2">
+                                            <button className="cursor-pointer bg-blue-600 text-white px-3 py-1 rounded-md hover:bg-blue-700 transition-all" onClick={() => {
+                                                setProdutoEditando(produto)
+                                                setIsOpen(!isOpen)
+                                            }}>
+                                                Editar
+                                            </button>
+    
+                                            <button className="cursor-pointer bg-red-500 text-white px-3 py-1 rounded-md hover:bg-red-600 transition-all" onClick={() => {
+                                                setProdutoExcluir(produto);
+                                                setConfirmAction(true);
+                                            }}>
+                                                Excluir
+                                            </button>
+                                        </div>
+                                    </td>
+    
+                                </tr>
+    
+                            )
+                        )
+                        )}
                     </tbody>
 
                 </table>

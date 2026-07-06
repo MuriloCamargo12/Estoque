@@ -19,6 +19,8 @@ export default function History() {
     const [movimentos, setMovimentos] = useState<Movimento[]>([])
     const [pagina, setPagina] = useState(1);
     const [totalPagina, setTotalPagina] = useState(1)
+    const [loadingHistorico, setLoadingHistorico] = useState(false)
+    const [loadingUsuario, setLoadingUsuario] = useState(false)
     const router = useRouter()
     const [usuario, setUsuario] = useState({
         nome: ""
@@ -26,6 +28,7 @@ export default function History() {
 
     async function carregarHistorico() {
         try {
+            setLoadingHistorico(true)
             const token = localStorage.getItem("token");
 
             if (!token) {
@@ -55,10 +58,13 @@ export default function History() {
 
         } catch (error) {
             console.log(error);
+        } finally {
+            setLoadingHistorico(false)
         }
     }
     async function carregarUsuario() {
         try {
+            setLoadingUsuario(true)
             const token = localStorage.getItem("token")
 
             if (!token) {
@@ -81,24 +87,47 @@ export default function History() {
 
         } catch (error) {
             console.log("Erro ao encontrar usuário")
+        } finally {
+            setLoadingUsuario(false)
         }
     }
 
     useEffect(() => {
         async function carregar() {
-            await carregarHistorico()
-            await carregarUsuario()
+            setLoadingHistorico(true)
+            setLoadingUsuario(true)
+            await Promise.all([
+                carregarHistorico(),
+                carregarUsuario()
+
+            ])
+
+            setLoadingHistorico(false)
+            setLoadingUsuario(false)
         }
         carregar()
     }, [pagina])
 
     return (
         <main className="w-full flex flex-col gap-5 md:px-8 p-3 bg-gray-200">
-            <div>
-                <div className="pt-5" data-aos="fade-up">
-                    <h2 className="font-semibold text-lg">Olá, {usuario.nome}!</h2>
-                    <p className="text-sm">Aqui está o resumo do seu estoque.</p>
-                </div>
+
+            <div className="pt-5" data-aos="fade-up">
+                {loadingUsuario ? (
+                    <>
+                        <div className="h-7 w-56 bg-gray-400 rounded animate-pulse"></div>
+                        <div className="h-4 w-48 bg-gray-400 rounded animate-pulse mt-2"></div>
+                    </>
+                ) : (
+                    <>
+                        <h2 className="font-semibold text-lg">
+                            Olá, {usuario.nome}!
+                        </h2>
+
+                        <p className="text-sm">
+                            Aqui está o resumo do seu estoque.
+                        </p>
+                    </>
+                )}
             </div>
 
             <div className="bg-white rounded-md" data-aos="fade-up">
@@ -116,37 +145,48 @@ export default function History() {
 
                     <tbody>
 
-                        {movimentos.map((movimento) => (
-
-                            <tr className="border-b-2 border-zinc-300 hover:bg-zinc-50 transition-all flex flex-col md:table-row" key={movimento.id}>
-
-                                <td className="md:py-4 py-1 px-4 font-semibold text-center">
-                                    {movimento.produto.nome}
-                                </td>
-
-                                <td className="md:py-4 px-4 text-center font-semibold">
-                                    <span className={`${movimento.tipo === "SAIDA" ? 'text-red-600' : 'text-green-600'}`}>
-                                        {movimento.tipo === "SAIDA"
-                                            ? `SAÍDA`
-                                            : `${movimento.tipo}`}
-                                    </span>
-                                </td>
-
-                                <td className="md:py-4 px-4 font-semibold text-center">
-                                    <span className={`${movimento.tipo === "SAIDA" ? 'text-red-600' : 'text-green-600'}`}>
-                                        {movimento.tipo === "ENTRADA"
-                                            ? `+${movimento.quantidade}`
-                                            : `-${movimento.quantidade}`}
-                                    </span>
-                                </td>
-
-                                <td className="md:py-4 px-4 text-blue-600 hidden md:block text-center">
-                                    {new Date(movimento.createdAt).toLocaleString("pt-BR")}
-                                </td>
-
+                        {loadingHistorico ?
+                            Array.from({ length: 10 }).map((_, index) => (
+                            <tr key={index} className="border-b-2 border-zinc-400 bg-gray-400 rounded animate-pulse transition-all flex flex-col md:table-row">
+                                <td className="bg-gray-400 animate-pulse md:py-4 py-1 px-4 font-semibold text-color-400 h-16"></td>
+                                <td className="bg-gray-400 animate-pulse md:py-4 py-1 px-4 font-semibold text-color-400 h-16"></td>
+                                <td className="bg-gray-400 animate-pulse md:py-4 py-1 px-4 font-semibold text-color-400 h-16"></td>
+                                <td className="bg-gray-400 animate-pulse md:py-4 py-1 px-4 font-semibold text-color-400 h-16"></td>
+                                <td className="bg-gray-400 animate-pulse md:py-4 py-1 px-4 font-semibold text-color-400 h-16"></td>
                             </tr>
+                            )): (
+                            movimentos.map((movimento) => (
 
-                        ))}
+                                <tr className="border-b-2 border-zinc-300 hover:bg-zinc-50 transition-all flex flex-col md:table-row" key={movimento.id}>
+
+                                    <td className="md:py-4 py-1 px-4 font-semibold text-center">
+                                        {movimento.produto.nome}
+                                    </td>
+
+                                    <td className="md:py-4 px-4 text-center font-semibold">
+                                        <span className={`${movimento.tipo === "SAIDA" ? 'text-red-600' : 'text-green-600'}`}>
+                                            {movimento.tipo === "SAIDA"
+                                                ? `SAÍDA`
+                                                : `${movimento.tipo}`}
+                                        </span>
+                                    </td>
+
+                                    <td className="md:py-4 px-4 font-semibold text-center">
+                                        <span className={`${movimento.tipo === "SAIDA" ? 'text-red-600' : 'text-green-600'}`}>
+                                            {movimento.tipo === "ENTRADA"
+                                                ? `+${movimento.quantidade}`
+                                                : `-${movimento.quantidade}`}
+                                        </span>
+                                    </td>
+
+                                    <td className="md:py-4 px-4 text-blue-600 hidden md:block text-center">
+                                        {new Date(movimento.createdAt).toLocaleString("pt-BR")}
+                                    </td>
+
+                                </tr>
+
+                            ))
+                        )}
                     </tbody>
 
                 </table>
