@@ -18,7 +18,9 @@ export default function CardStatus({resumo}: CardStatusProps) {
                 </div>
                 <div className="flex flex-col gap-3 text-neutral-700">
                     <span>Total de produtos</span>
-                    <span className="text-3xl font-semibold text-black">{resumo.totalProdutos}</span>
+                    <span className="text-3xl font-semibold text-black">
+                        {resumo.totalProdutos ? resumo.totalProdutos : 0}
+                    </span>
                     <span>Produtos cadastrados</span>
                 </div>
             </div>
@@ -28,7 +30,9 @@ export default function CardStatus({resumo}: CardStatusProps) {
                 </div>
                 <div className="flex flex-col gap-3 text-neutral-700">
                     <span>Itens em estoque</span>
-                    <span className="text-3xl font-semibold text-black">{resumo.totalItens}</span>
+                    <span className="text-3xl font-semibold text-black">
+                        {resumo.totalItens ? resumo.totalItens : 0}
+                    </span>
                     <span>Unidades disponíveis</span>
                 </div>
             </div>
@@ -38,7 +42,9 @@ export default function CardStatus({resumo}: CardStatusProps) {
                 </div>
                 <div className="flex flex-col gap-3 text-neutral-700">
                     <span>Valor total do estoque</span>
-                    <span className="text-3xl font-semibold text-black">{`R$ ${resumo.valorEstoque}`}</span>
+                    <span className="text-3xl font-semibold text-black">
+                        {resumo.valorEstoque ? `R$ ${resumo.valorEstoque}` : "R$ 0,00"}
+                    </span>
                     <span>Valor total em produtos</span>
                 </div>
             </div>
