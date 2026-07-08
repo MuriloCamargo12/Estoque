@@ -44,10 +44,11 @@ export default function Login() {
                 const data = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(toast.error(data.message || "Erro ao cadastrar"));
+                    throw new Error(data.message || "Erro ao cadastrar");
                 }
 
                 toast.success("Cadastro realizado com sucesso!");
+
                 setCadastro(false);
             } else {
                 const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
@@ -63,7 +64,7 @@ export default function Login() {
                 const data = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(toast.error(data.message || "Erro ao fazer login"));
+                    throw new Error(data.message || "Erro ao fazer login");
                 }
 
                 localStorage.setItem("token", data.token);
@@ -74,8 +75,9 @@ export default function Login() {
 
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
         } catch (err: any) {
-            console.log(err);
-        } finally {
+            toast.error(err.message || "Erro interno do servidor");
+        }
+        finally {
             setLoading(false);
         }
     }
@@ -161,9 +163,9 @@ export default function Login() {
                             />
 
                             <button onClick={() => setShowPassword(!showPassword)}>
-                                {showPassword ? <IconEye /> : <IconEyeOff/>}
+                                {showPassword ? <IconEye /> : <IconEyeOff />}
                             </button>
-                            
+
                         </div>
                     </div>
 
@@ -231,7 +233,7 @@ export default function Login() {
                             onClick={() => setCadastro(!cadastro)}
                         >
                             {cadastro ? "Entrar" : "Cadastre-se"}
-                            
+
                         </button>
                     </div>
 
