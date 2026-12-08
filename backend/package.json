@@ -7,7 +7,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "nodemon --exec tsx src/index.ts",
     "build": "prisma generate",
-    "start": "prisma migrate deploy && tsx src/index.ts",
+    "start": "node scripts/start.mjs",
     "postinstall": "prisma generate"
   },
   "keywords": [],
